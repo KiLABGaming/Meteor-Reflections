@@ -1,0 +1,66 @@
+name: Sync Meteor Reflections
+
+on:
+  schedule:
+    - cron: "17 * * * *" # hourly, off the top of the hour
+  workflow_dispatch:
+
+permissions:
+  contents: write # create releases, commit the README table
+  actions: write # disable Meteor's CI workflows, which arrive with the source branches
+
+concurrency:
+  group: sync-releases
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # SOURCE_DEPLOY_KEY is an environment secret, and this environment only accepts runs from `main`.
+    # Meteor's own CI workflows arrive with the source/* branches and tags; even if one ran before it
+    # was disabled, it couldn't read the key.
+    environment: source-push
+    steps:
+      # Actions are pinned to commit SHAs so a compromised tag can't change what runs here.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: true # the README table commit is pushed with GITHUB_TOKEN
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Run tests
+        run: python -m unittest discover -s tests -v
+
+      # Source branches and tags contain Meteor's .github/workflows files, which GITHUB_TOKEN may not push,
+      # so they're pushed with a deploy key that has write access to this repository only.
+      - name: Set up deploy key
+        env:
+          SOURCE_DEPLOY_KEY: ${{ secrets.SOURCE_DEPLOY_KEY }}
+        run: |
+          install -m 600 /dev/null "$RUNNER_TEMP/deploy_key"
+          printf '%s\n' "$SOURCE_DEPLOY_KEY" > "$RUNNER_TEMP/deploy_key"
+          ssh-keyscan -t ed25519 github.com > "$RUNNER_TEMP/known_hosts"
+          echo "GIT_SSH_COMMAND=ssh -i $RUNNER_TEMP/deploy_key -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts -o IdentitiesOnly=yes" >> "$GITHUB_ENV"
+
+      - name: Sync Meteor builds
+        id: sync
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SOURCE_PUSH_URL: git@github.com:${{ github.repository }}.git
+        run: python scripts/sync_releases.py --source-dir "$RUNNER_TEMP/meteor-source"
+
+      # Commits are authored as KiLABGaming (not github-actions[bot]) so the repo lists one contributor.
+      - name: Commit README table
+        if: ${{ !cancelled() && steps.sync.conclusion != 'skipped' }}
+        run: |
+          git config user.name "KiLABGaming"
+          git config user.email "79872728+KiLABGaming@users.noreply.github.com"
+          if git diff --quiet README.md; then
+            echo "README unchanged"
+          else
+            git commit -m "Update version table" README.md
+            git push
+          fi
