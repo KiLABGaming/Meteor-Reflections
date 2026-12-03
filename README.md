@@ -1,6 +1,8 @@
 # Meteor Reflections
 
-<!-- allminecraft-badge: added with the publish workflow once the post exists (after-post/badge.md) -->
+<p align="center">
+  <a href="https://allminecraft.net/post/5"><picture><source media="(prefers-color-scheme: dark)" srcset="https://allminecraft.net/badge/5/banner.svg?theme=dark&count=site"><source media="(prefers-color-scheme: light)" srcset="https://allminecraft.net/badge/5/banner.svg?theme=light&count=site"><img alt="Download on AllMinecraft" src="https://allminecraft.net/badge/5/banner.svg?theme=dark&count=site" width="420" height="84"></picture></a>
+</p>
 
 **Every [Meteor Client](https://github.com/MeteorDevelopment/meteor-client) build, kept after a newer one replaces it.**
 

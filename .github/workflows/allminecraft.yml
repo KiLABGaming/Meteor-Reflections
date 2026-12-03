@@ -1,0 +1,77 @@
+name: Publish to AllMinecraft
+
+on:
+  release:
+    types: [published]
+  # Releases made by the sync workflow use GITHUB_TOKEN, which never fires `release` events,
+  # so sync_releases.py dispatches this workflow for each new release instead.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+concurrency:
+  group: allminecraft-${{ inputs.tag || github.event.release.tag_name }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # On a manual run GITHUB_REF_NAME is the branch, not the tag, and there is no release event,
+      # so the version, name and changelog are derived from the release and passed explicitly.
+      # AllMinecraft shows the version as the title and refuses one it has seen, so the version is the
+      # release title without its Minecraft part, which is unique per build:
+      #   "Meteor Client 26.3 build 46 (Minecraft 26.3)"            -> "Meteor Client 26.3 build 46", dev build (beta)
+      #   "Meteor Client 0.5.9 (Minecraft 1.21.2, 1.21.3)"          -> "Meteor Client 0.5.9", full release
+      # The tag doesn't name the Minecraft version for 0.5.x, and the jars declare ranges (">=1.19.4", "~26.3"),
+      # so game-versions come from the title's "(Minecraft …)" list.
+      - name: Download release
+        id: release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag || github.event.release.tag_name }}
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "*.jar" --dir dist
+          title="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json name --jq .name)"
+          if [[ ! "$title" =~ ^(Meteor\ Client\ .+)\ \(Minecraft\ (.+)\)$ ]]; then
+            echo "Unexpected release title: $title" >&2
+            exit 1
+          fi
+          version="${BASH_REMATCH[1]}"
+          mc="${BASH_REMATCH[2]// /}"
+          if [[ "$TAG" == *-snapshot.* ]]; then
+            name="Dev build ${version##* }"
+            channel="beta"
+          else
+            name="Release"
+            channel="release"
+          fi
+          {
+            echo "mc=$mc"
+            echo "version=$version"
+            echo "name=$name"
+            echo "channel=$channel"
+            echo "body<<RELEASE_BODY_EOF"
+            gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body
+            echo "RELEASE_BODY_EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: allminecraft/publish-action@v1
+        with:
+          post-id: 5
+          version: ${{ steps.release.outputs.version }}
+          name: ${{ steps.release.outputs.name }}
+          channel: ${{ steps.release.outputs.channel }}
+          changelog: ${{ steps.release.outputs.body }}
+          loaders: fabric
+          game-versions: ${{ steps.release.outputs.mc }}
+          files: |
+            dist/*.jar
