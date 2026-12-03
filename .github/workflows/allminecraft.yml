@@ -1,10 +1,13 @@
 name: Publish to AllMinecraft
+# The tag in the run's name is how sync_releases.py tells which releases are on AllMinecraft already.
+run-name: Publish ${{ inputs.tag || github.event.release.tag_name }} to AllMinecraft
 
 on:
   release:
     types: [published]
-  # Releases made by the sync workflow use GITHUB_TOKEN, which never fires `release` events,
-  # so sync_releases.py dispatches this workflow for each new release instead.
+  # Releases made by the sync workflow use GITHUB_TOKEN, which never fires `release` events, so
+  # sync_releases.py dispatches this workflow instead: a few releases an hour, within AllMinecraft's
+  # rate limits (allminecraft_backlog.py). Run it by hand for a tag AllMinecraft refused once it's fixed.
   workflow_dispatch:
     inputs:
       tag:

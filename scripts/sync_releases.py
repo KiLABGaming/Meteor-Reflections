@@ -7,7 +7,9 @@ one before it. Meteor's older full releases (0.5.x) aren't listed on the site at
   3. Copies Meteor's `master` and Minecraft-version branches, full history, into this repo as source/<branch>.
   4. For each new build: downloads the jar, verifies it against the Maven's checksum, reads its Minecraft
      version, build number and source commit, tags that commit and creates a GitHub Release with the jar.
-  5. Regenerates the version table in the README.
+  5. Starts the AllMinecraft publish workflow for releases not yet published there, a few an hour
+     (allminecraft_backlog.py), so its rate limits are never hit.
+  6. Regenerates the version table in the README.
 
 Standard library only. Needs `git` and the `gh` CLI (authenticated via GH_TOKEN in CI) unless run
 with --dry-run, which downloads and verifies everything but pushes and publishes nothing.
@@ -31,8 +33,10 @@ import xml.etree.ElementTree as ET
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from pathlib import Path
 
+import allminecraft_backlog
 from official_releases import OfficialBuild, fetch_official_builds
 from source_mirror import SourceMirror, disable_foreign_workflows
 from version_table import render_table, replace_table, version_sort_key
@@ -41,7 +45,6 @@ MAVEN_BASE = "https://maven.meteordev.org"
 MAVEN_REPOSITORIES = ("releases", "snapshots")
 ARTIFACT_PATH = "meteordevelopment/meteor-client"
 LOADERS = ("fabric",)  # Meteor Client is a Fabric mod
-ALLMINECRAFT_WORKFLOW = "allminecraft.yml"
 SOURCE_REPO = "https://github.com/MeteorDevelopment/meteor-client"
 AUTHOR_PROFILE = "https://github.com/MeteorDevelopment"
 OFFICIAL_SITE = "https://meteorclient.com"
@@ -277,6 +280,12 @@ def version_of_tag(tag: str) -> str:
     return tag.split("-snapshot.", 1)[0]
 
 
+def publish_order(tags: list[str]) -> list[str]:
+    """Oldest Meteor version first; within a version the full release, then dev builds oldest first
+    (timestamps sort as text)."""
+    return sorted(tags, key=lambda tag: (version_sort_key(version_of_tag(tag)), tag))
+
+
 def newest_tags(releases: dict[str, str]) -> dict[str, tuple[str, str]]:
     """Meteor version -> (tag, title) of its newest release here. A full release wins over dev builds,
     and among dev builds the newest timestamp wins (timestamps sort as text)."""
@@ -454,21 +463,37 @@ def release_build(build: Build, mirror: SourceMirror, repo: str | None, is_lates
     notes = release_notes(build, info, verified, repo, sha, matched_by)
     publish(build, title, notes, verified, repo, is_latest, tmp_dir)
     print(f"Released {build.tag} at {sha[:7]}: {summary}")
-    dispatch_allminecraft(build.tag, repo)
     return title
 
 
-def dispatch_allminecraft(tag: str, repo: str) -> None:
-    """Start the AllMinecraft publish workflow for `tag`.
+def publish_backlog(repo: str, tags: list[str]) -> None:
+    """Start the AllMinecraft publish workflow for the releases that still need it, within the budget.
 
     Releases created with GITHUB_TOKEN don't fire `release` events, so that workflow is started explicitly.
-    A failed dispatch is reported but doesn't fail the release, which is already published.
+    Problems here are reported but don't fail the sync: the releases are already published on GitHub, and
+    the next run picks up whatever is left.
     """
+    workflow = allminecraft_backlog.WORKFLOW
+    now = datetime.now(timezone.utc)
     try:
-        run_gh("workflow", "run", ALLMINECRAFT_WORKFLOW, "--repo", repo, "--ref", "main", "-f", f"tag={tag}")
-        print(f"Dispatched {ALLMINECRAFT_WORKFLOW} for {tag}")
-    except subprocess.CalledProcessError as error:
-        print(f"WARNING: could not dispatch {ALLMINECRAFT_WORKFLOW} for {tag}: {error.stderr}", file=sys.stderr)
+        result = allminecraft_backlog.plan(publish_order(tags), allminecraft_backlog.fetch_runs(repo, run_gh, now),
+                                           now)
+    except (subprocess.CalledProcessError, ValueError, KeyError) as error:
+        detail = error.stderr if isinstance(error, subprocess.CalledProcessError) else error
+        print(f"WARNING: could not read {workflow} runs, so nothing was sent to AllMinecraft: {detail}",
+              file=sys.stderr)
+        return
+    for tag in result.dispatch:
+        try:
+            allminecraft_backlog.dispatch(repo, tag, run_gh)
+            print(f"Dispatched {workflow} for {tag}")
+        except subprocess.CalledProcessError as error:
+            print(f"WARNING: could not dispatch {workflow} for {tag}: {error.stderr}", file=sys.stderr)
+    for tag, code in result.refused.items():
+        print(f"WARNING: AllMinecraft refused {tag} ({code or 'no code'}); not retried. Fix it, then run "
+              f"{workflow} by hand for that tag.", file=sys.stderr)
+    if result.waiting:
+        print(f"{result.waiting} release(s) wait for AllMinecraft's rate limit; later runs send them.")
 
 
 def disable_and_report(repo: str) -> None:
@@ -526,6 +551,8 @@ def main() -> int:
                 detail = error.stderr if isinstance(error, subprocess.CalledProcessError) else error
                 print(f"FAILED {build.tag}: {detail}", file=sys.stderr)
 
+    if repo:
+        publish_backlog(repo, list(releases))
     update_readme(args.readme, official, releases, args.repo or DEFAULT_REPO)
     return 1 if failures else 0
 

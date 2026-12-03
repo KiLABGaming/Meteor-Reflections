@@ -115,6 +115,14 @@ class TaggingTest(unittest.TestCase):
         self.assertEqual(sorted(versions, key=sync.version_sort_key),
                          ["0.5.9", "0.6.0", "1.21.4", "1.21.10", "26.1.2", "26.3"])
 
+    def test_publish_order_is_oldest_version_first_dev_builds_by_time(self):
+        tags = ["26.3-snapshot.20261201.235937", "0.5.9", "26.2-snapshot.20261009.074120",
+                "0.5.9-snapshot.20241020.100000", "26.3-snapshot.20261115.120000", "0.5.10"]
+        self.assertEqual(sync.publish_order(tags), [
+            "0.5.9", "0.5.9-snapshot.20241020.100000", "0.5.10", "26.2-snapshot.20261009.074120",
+            "26.3-snapshot.20261115.120000", "26.3-snapshot.20261201.235937",
+        ])
+
     def test_newest_tags_prefers_full_release_then_newest_dev_build(self):
         releases = {
             "26.3-snapshot.20261101.000000": "old", "26.3-snapshot.20261201.235937": "new",
