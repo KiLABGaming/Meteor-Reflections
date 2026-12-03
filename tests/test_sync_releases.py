@@ -1,4 +1,5 @@
 import hashlib
+import http.client
 import io
 import json
 import sys
@@ -247,6 +248,17 @@ class VerifyTest(unittest.TestCase):
     def test_missing_checksum_is_refused(self):
         with self.assertRaises(RuntimeError):
             self.run_verify({})
+
+    def test_download_cut_off_is_a_build_error_not_a_crash(self):
+        # Seen in CI: Meteor's Maven dropped the connection mid-jar. That build fails; the run carries on.
+        def cut_off(url):
+            raise http.client.IncompleteRead(b"partial", 1397984)
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(sync, "http_get", side_effect=cut_off):
+            with self.assertRaises(sync.BUILD_ERRORS):
+                sync.download_and_verify(self.JAR, Path(tmp))
+        for error in (urllib.error.URLError("x"), TimeoutError(), RuntimeError("mismatch")):
+            self.assertIsInstance(error, sync.BUILD_ERRORS)
 
 
 class ExistingReleasesTest(unittest.TestCase):

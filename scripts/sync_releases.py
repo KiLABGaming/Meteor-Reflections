@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import io
 import json
 import os
@@ -50,6 +51,11 @@ HTTP_TIMEOUT_SECONDS = 60
 MAX_WORKERS = 8
 
 SNAPSHOT_SUFFIX = "-SNAPSHOT"
+
+# What can go wrong with one build without stopping the others: network errors (including a connection cut
+# mid-download, which raises http.client.IncompleteRead, not URLError), gh failures, and a bad or odd jar.
+BUILD_ERRORS = (RuntimeError, OSError, http.client.HTTPException, subprocess.CalledProcessError,
+                zipfile.BadZipFile, KeyError, ValueError)
 
 # Builds that can't be mirrored, by tag, with the reason. Checked before downloading, so a known case
 # doesn't fail every run. GPL-3.0 needs the exact source of each jar, so a build is never guessed at.
@@ -515,8 +521,7 @@ def main() -> int:
             try:
                 is_latest = build.is_snapshot and version_sort_key(build.version) == newest_version
                 releases[build.tag] = release_build(build, mirror, repo, is_latest, build.tag in drafts, tmp_dir)
-            except (RuntimeError, urllib.error.URLError, subprocess.CalledProcessError,
-                    zipfile.BadZipFile, KeyError, ValueError) as error:
+            except BUILD_ERRORS as error:
                 failures += 1
                 detail = error.stderr if isinstance(error, subprocess.CalledProcessError) else error
                 print(f"FAILED {build.tag}: {detail}", file=sys.stderr)
