@@ -17,6 +17,27 @@ builds of every version are on the [Releases](https://github.com/KiLABGaming/Met
 ## Which version do I download?
 
 <!-- version-table:start -->
+| Minecraft | Meteor Client | Download |
+|---|---|---|
+| 26.3 | 26.3 build 46 | Official: [build 46](https://meteorclient.com/archive), or here: [`26.3-snapshot.20261201.235937`](https://github.com/KiLABGaming/Meteor-Reflections/releases/tag/26.3-snapshot.20261201.235937) |
+| 26.2 | 26.2 build 35 | Official: [build 35](https://meteorclient.com/archive), or here: [`26.2-snapshot.20261009.074120`](https://github.com/KiLABGaming/Meteor-Reflections/releases/tag/26.2-snapshot.20261009.074120) |
+| 26.1.2 | 26.1.2 build 42 | Official: [build 42](https://meteorclient.com/archive), or here: [`26.1.2-snapshot.20260810.135545`](https://github.com/KiLABGaming/Meteor-Reflections/releases/tag/26.1.2-snapshot.20260810.135545) |
+| 1.21.11 | 1.21.11 build 86 | Official: [build 86](https://meteorclient.com/archive), or here: [`1.21.11-snapshot.20260810.140237`](https://github.com/KiLABGaming/Meteor-Reflections/releases/tag/1.21.11-snapshot.20260810.140237) |
+| 1.21.9, 1.21.10 | 1.21.10 build 57 | Official: [build 57](https://meteorclient.com/archive), or here: [`1.21.10-snapshot.20260810.140711`](https://github.com/KiLABGaming/Meteor-Reflections/releases/tag/1.21.10-snapshot.20260810.140711) |
+| 1.21.6, 1.21.7, 1.21.8 | 1.21.8 build 69 | Official: [build 69](https://meteorclient.com/archive), or here: [`1.21.8-snapshot.20251017.204657`](https://github.com/KiLABGaming/Meteor-Reflections/releases/tag/1.21.8-snapshot.20251017.204657) |
+| 1.21.6, 1.21.7 | 1.21.7 build 4 | Official: [build 4](https://meteorclient.com/archive), or here: [`1.21.7-snapshot.20250715.102701`](https://github.com/KiLABGaming/Meteor-Reflections/releases/tag/1.21.7-snapshot.20250715.102701) |
+| 1.21.6 | 1.21.6 build 7 | Official: [build 7](https://meteorclient.com/archive), or here: [`1.21.6-snapshot.20250629.121706`](https://github.com/KiLABGaming/Meteor-Reflections/releases/tag/1.21.6-snapshot.20250629.121706) |
+| 1.21.5 | 1.21.5 build 54 | Official: [build 54](https://meteorclient.com/archive), or here: [`1.21.5-snapshot.20250621.124306`](https://github.com/KiLABGaming/Meteor-Reflections/releases/tag/1.21.5-snapshot.20250621.124306) |
+| 1.21.4 | 1.21.4 build 42 | Official: [build 42](https://meteorclient.com/archive), or here: [`1.21.4-snapshot.20250408.145004`](https://github.com/KiLABGaming/Meteor-Reflections/releases/tag/1.21.4-snapshot.20250408.145004) |
+| 1.21.4 | 0.6.0 build 2230 | **Here:** [`0.6.0-snapshot.20250108.121000`](https://github.com/KiLABGaming/Meteor-Reflections/releases/tag/0.6.0-snapshot.20250108.121000) |
+| 1.21.2, 1.21.3 | 0.5.9 release | **Here:** [`0.5.9`](https://github.com/KiLABGaming/Meteor-Reflections/releases/tag/0.5.9) |
+| 1.21, 1.21.1 | 0.5.8 release | **Here:** [`0.5.8`](https://github.com/KiLABGaming/Meteor-Reflections/releases/tag/0.5.8) |
+| 1.20.5, 1.20.6 | 0.5.7 release | **Here:** [`0.5.7`](https://github.com/KiLABGaming/Meteor-Reflections/releases/tag/0.5.7) |
+| 1.20.4 | 0.5.6 release | **Here:** [`0.5.6`](https://github.com/KiLABGaming/Meteor-Reflections/releases/tag/0.5.6) |
+| 1.20.2 | 0.5.5 release | **Here:** [`0.5.5`](https://github.com/KiLABGaming/Meteor-Reflections/releases/tag/0.5.5) |
+| 1.20, 1.20.1 | 0.5.4 release | **Here:** [`0.5.4`](https://github.com/KiLABGaming/Meteor-Reflections/releases/tag/0.5.4) |
+| 1.19.4 | 0.5.3 release | **Here:** [`0.5.3`](https://github.com/KiLABGaming/Meteor-Reflections/releases/tag/0.5.3) |
+| 1.19.3 | 0.5.2 release | **Here:** [`0.5.2`](https://github.com/KiLABGaming/Meteor-Reflections/releases/tag/0.5.2) |
 <!-- version-table:end -->
 
 The table updates itself every hour.
