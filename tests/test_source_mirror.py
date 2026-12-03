@@ -44,7 +44,7 @@ class SourceMirrorTest(unittest.TestCase):
         # GitHub serves any commit by its SHA; a local repo needs this to do the same.
         git("config", "uploadpack.allowAnySHA1InWant", "true", cwd=self.upstream)
         self.first = commit(self.upstream, "first", "2026-09-10T00:00:00Z")
-        git("tag", "-a", "v0.5.9", "-m", "0.5.9", cwd=self.upstream)
+        git("-c", "user.name=t", "-c", "user.email=t@t", "tag", "-a", "v0.5.9", "-m", "0.5.9", cwd=self.upstream)
         self.second = commit(self.upstream, "second", "2026-09-20T00:00:00Z")
         git("branch", "1.21.11", cwd=self.upstream)
         # A commit only on a branch that isn't copied, like one a build was made from before a rewrite.
