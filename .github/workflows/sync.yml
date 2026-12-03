@@ -2,7 +2,9 @@ name: Sync Meteor Reflections
 
 on:
   schedule:
-    - cron: "17 * * * *" # hourly, off the top of the hour
+    # Hourly, off the top of the hour. If scheduled runs ever stop appearing (GitHub sometimes never
+    # registers a new repo's schedule), push a commit that touches this file to register it again.
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:
