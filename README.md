@@ -19,7 +19,7 @@ builds of every version are on the [Releases](https://github.com/KiLABGaming/Met
 <!-- version-table:start -->
 | Minecraft | Meteor Client | Download |
 |---|---|---|
-| 26.3 | 26.3 build 46 | Official: [build 46](https://meteorclient.com/archive), or here: [`26.3-snapshot.20261201.235937`](https://github.com/KiLABGaming/Meteor-Reflections/releases/tag/26.3-snapshot.20261201.235937) |
+| 26.3 | 26.3 build 55 | Official: [build 55](https://meteorclient.com/archive), or here: [`26.3-snapshot.20261209.102503`](https://github.com/KiLABGaming/Meteor-Reflections/releases/tag/26.3-snapshot.20261209.102503) |
 | 26.2 | 26.2 build 35 | Official: [build 35](https://meteorclient.com/archive), or here: [`26.2-snapshot.20261009.074120`](https://github.com/KiLABGaming/Meteor-Reflections/releases/tag/26.2-snapshot.20261009.074120) |
 | 26.1.2 | 26.1.2 build 42 | Official: [build 42](https://meteorclient.com/archive), or here: [`26.1.2-snapshot.20260810.135545`](https://github.com/KiLABGaming/Meteor-Reflections/releases/tag/26.1.2-snapshot.20260810.135545) |
 | 1.21.11 | 1.21.11 build 86 | Official: [build 86](https://meteorclient.com/archive), or here: [`1.21.11-snapshot.20260810.140237`](https://github.com/KiLABGaming/Meteor-Reflections/releases/tag/1.21.11-snapshot.20260810.140237) |
